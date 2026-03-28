@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Futures Trade Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero card">
+        <p class="eyebrow">Binance Futures Testnet</p>
+        <h1>Trade Console</h1>
+        <p class="subtitle">Fast form-based order placement with clear request and response feedback.</p>
+      </section>
+
+      <section class="panel card">
+        <h2>Place Order</h2>
+        <form method="post" class="grid" id="order-form">
+          <label>
+            <span>Symbol</span>
+            <input name="symbol" placeholder="BTCUSDT" value="{{ form.symbol }}" required>
+          </label>
+
+          <label>
+            <span>Side</span>
+            <select name="side">
+              <option value="BUY" {% if form.side == 'BUY' %}selected{% endif %}>BUY</option>
+              <option value="SELL" {% if form.side == 'SELL' %}selected{% endif %}>SELL</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Order Type</span>
+            <select name="type" id="order-type">
+              <option value="MARKET" {% if form.type == 'MARKET' %}selected{% endif %}>MARKET</option>
+              <option value="LIMIT" {% if form.type == 'LIMIT' %}selected{% endif %}>LIMIT</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Quantity</span>
+            <input name="qty" type="number" step="0.0001" min="0.0001" placeholder="0.002" value="{{ form.qty }}" required>
+          </label>
+
+          <label id="price-field" class="price-field">
+            <span>Price (LIMIT only)</span>
+            <input name="price" type="number" step="0.01" min="0" placeholder="70000" value="{{ form.price }}">
+          </label>
+
+          <button type="submit">Submit Order</button>
+        </form>
+      </section>
+
+      {% if success %}
+      <section class="notice success card">{{ success }}</section>
+      {% endif %}
+
+      {% if error %}
+      <section class="notice error card">{{ error }}</section>
+      {% endif %}
+
+      {% if summary %}
+      <section class="card output">
+        <h2>Order Request Summary</h2>
+        <dl>
+          <div><dt>Symbol</dt><dd>{{ summary.symbol }}</dd></div>
+          <div><dt>Side</dt><dd>{{ summary.side }}</dd></div>
+          <div><dt>Type</dt><dd>{{ summary.type }}</dd></div>
+          <div><dt>Quantity</dt><dd>{{ summary.quantity }}</dd></div>
+          {% if summary.price %}<div><dt>Price</dt><dd>{{ summary.price }}</dd></div>{% endif %}
+        </dl>
+      </section>
+      {% endif %}
+
+      {% if response %}
+      <section class="card output">
+        <h2>Order Response Details</h2>
+        <dl>
+          <div><dt>orderId</dt><dd>{{ response.orderId }}</dd></div>
+          <div><dt>status</dt><dd>{{ response.status }}</dd></div>
+          <div><dt>executedQty</dt><dd>{{ response.executedQty }}</dd></div>
+          <div><dt>avgPrice</dt><dd>{{ response.avgPrice }}</dd></div>
+        </dl>
+        <h3>Raw Response</h3>
+        <pre>{{ response | tojson(indent=2) }}</pre>
+      </section>
+      {% endif %}
+    </main>
+
+    <script>
+      (function () {
+        const typeSelect = document.getElementById("order-type");
+        const priceField = document.getElementById("price-field");
+        const priceInput = priceField.querySelector("input");
+
+        function updatePriceField() {
+          const isLimit = typeSelect.value === "LIMIT";
+          priceField.classList.toggle("hidden", !isLimit);
+          priceInput.required = isLimit;
+        }
+
+        typeSelect.addEventListener("change", updatePriceField);
+        updatePriceField();
+      })();
+    </script>
+  </body>
+</html>
